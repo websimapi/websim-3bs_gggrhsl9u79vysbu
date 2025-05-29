@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <img src="D.png" alt="D" class="image">
+        <div class="hole hidden"></div>
+    </div>
+    <audio autoplay loop>
+        <source src="ambient_melody.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script>
+        const image = document.querySelector('.image');
+        const hole = document.querySelector('.hole');
+        const audio = document.querySelector('audio');
+        
+        let lastClickTime = 0;
+        let clickCount = 0;
+        let hasFallen = false;
+        
+        image.addEventListener('click', () => {
+            if (hasFallen) return;
+            
+            const currentTime = Date.now();
+            const timeDiff = currentTime - lastClickTime;
+            
+            // If clicked within 300ms, increment counter
+            if (timeDiff < 300) {
+                clickCount++;
+            } else {
+                clickCount = 1;
+            }
+            
+            lastClickTime = currentTime;
+            
+            // If clicked too fast (3+ times rapidly), make it fall
+            if (clickCount >= 3) {
+                hasFallen = true;
+                image.classList.add('falling');
+                hole.classList.remove('hidden');
+                audio.playbackRate = 0.3; // Slow down music more dramatically
+                
+                // Reset after falling animation
+                setTimeout(() => {
+                    image.style.display = 'none';
+                }, 1500);
+                
+                // Reset everything after a longer delay
+                setTimeout(() => {
+                    image.style.display = 'block';
+                    image.classList.remove('falling');
+                    hole.classList.add('hidden');
+                    hasFallen = false;
+                    clickCount = 0;
+                    audio.playbackRate = 1.0;
+                }, 4000);
+                
+                return;
+            }
+            
+            const randomRotations = [];
+            for (let i = 1; i <= 8; i++) {
+                const randomRot = (Math.random() - 0.5) * 10; // Random between -5 and 5 degrees
+                image.style.setProperty(`--shake-rot-${i}`, `${randomRot}deg`);
+            }
+            
+            audio.playbackRate = 0.5;
+            
+            image.classList.add('shake');
+            setTimeout(() => {
+                image.classList.remove('shake');
+                audio.playbackRate = 1.0;
+            }, 600);
+        });
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
